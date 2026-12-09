@@ -1,0 +1,49 @@
+.shell {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: var(--primary-dark);
+  color: #fff;
+  padding: 20px 0;
+
+  .brand {
+    font-weight: 700;
+    font-size: 1.2rem;
+    padding: 0 20px 20px;
+  }
+
+  nav a {
+    display: block;
+    padding: 10px 20px;
+    color: #e8e6f3;
+    text-decoration: none;
+
+    &.active,
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+  }
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+}
+
+.user {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.content {
+  padding: 24px;
+}

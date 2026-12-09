@@ -1,0 +1,4 @@
+# Normaliza finales de línea. Los scripts .sh deben quedar en LF aunque se clone
+# en Windows; si no, PostgreSQL y Git Bash fallan al ejecutarlos.
+* text=auto
+*.sh text eol=lf

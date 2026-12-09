@@ -1,0 +1,27 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: openstore-replenishment-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/replenishment_db
+    username: replenishment_user
+    password: ${DB_PASSWORD:cambiar-servicios}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+openstore:
+  security:
+    # Debe ser el mismo secreto en todos los servicios (mínimo 32 caracteres)
+    jwt-secret: ${OPENSTORE_SECURITY_JWT_SECRET:dev-secret-solo-local-cambiar-0123456789}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

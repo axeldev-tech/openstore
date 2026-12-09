@@ -1,0 +1,20 @@
+# Java / Maven
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Frontend
+node_modules/
+dist/
+coverage/
+.angular/
+
+# Secretos locales (.env.example sí se sube)
+.env
+
+# Sistema
+.DS_Store
+Thumbs.db

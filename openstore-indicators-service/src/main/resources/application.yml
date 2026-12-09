@@ -1,0 +1,22 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: openstore-indicators-service
+
+openstore:
+  security:
+    # Debe ser el mismo secreto en todos los servicios (mínimo 32 caracteres)
+    jwt-secret: ${OPENSTORE_SECURITY_JWT_SECRET:dev-secret-solo-local-cambiar-0123456789}
+  clients:
+    waste:
+      url: http://localhost:8083
+    connect-timeout: 2s
+    read-timeout: 3s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

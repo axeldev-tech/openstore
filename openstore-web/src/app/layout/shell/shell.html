@@ -1,0 +1,22 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">OpenStore</div>
+    <nav>
+      @for (o of opciones(); track o.codigo) {
+        <a [routerLink]="o.ruta" routerLinkActive="active">{{ o.nombre }}</a>
+      }
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <span>{{ auth.tiendaActiva()?.codigo }} · {{ auth.tiendaActiva()?.nombre }}</span>
+      <span class="user">
+        {{ auth.usuario() }} <small class="badge">{{ auth.rol() }}</small>
+        <button type="button" class="link" (click)="salir()">Salir</button>
+      </span>
+    </header>
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

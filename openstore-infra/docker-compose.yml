@@ -1,0 +1,96 @@
+# OpenStore: entorno local completo.
+# Requisitos: haber ejecutado scripts/build-all.sh (genera los .jar de cada servicio y el build del frontend).
+name: openstore
+
+x-service-env: &service-env
+  OPENSTORE_SECURITY_JWT_SECRET: ${JWT_SECRET}
+  SPRING_PROFILES_ACTIVE: docker
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init-databases.sh:/docker-entrypoint-initdb.d/01-init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER}"]
+      interval: 5s
+      retries: 10
+
+  auth-service:
+    build: ../openstore-auth-service
+    environment:
+      <<: *service-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: auth_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    depends_on: { postgres: { condition: service_healthy } }
+
+  catalog-service:
+    build: ../openstore-catalog-service
+    environment:
+      <<: *service-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/catalog_db
+      SPRING_DATASOURCE_USERNAME: catalog_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    depends_on: { postgres: { condition: service_healthy } }
+
+  waste-service:
+    build: ../openstore-waste-service
+    environment:
+      <<: *service-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/waste_db
+      SPRING_DATASOURCE_USERNAME: waste_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      OPENSTORE_CLIENTS_CATALOG_URL: http://catalog-service:8082
+      OPENSTORE_CLIENTS_INVENTORY_URL: http://inventory-service:8084
+    depends_on: { postgres: { condition: service_healthy } }
+
+  inventory-service:
+    build: ../openstore-inventory-service
+    environment:
+      <<: *service-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/inventory_db
+      SPRING_DATASOURCE_USERNAME: inventory_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      OPENSTORE_CLIENTS_REPLENISHMENT_URL: http://replenishment-service:8085
+    depends_on: { postgres: { condition: service_healthy } }
+
+  replenishment-service:
+    build: ../openstore-replenishment-service
+    environment:
+      <<: *service-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/replenishment_db
+      SPRING_DATASOURCE_USERNAME: replenishment_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    depends_on: { postgres: { condition: service_healthy } }
+
+  indicators-service:
+    build: ../openstore-indicators-service
+    environment:
+      <<: *service-env
+      OPENSTORE_CLIENTS_WASTE_URL: http://waste-service:8083
+
+  nginx:
+    image: nginx:1.29-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../openstore-web/dist/openstore-web/browser:/usr/share/nginx/html:ro
+    depends_on:
+      - auth-service
+      - catalog-service
+      - waste-service
+      - inventory-service
+      - replenishment-service
+      - indicators-service
+
+volumes:
+  pgdata:

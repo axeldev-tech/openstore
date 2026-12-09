@@ -1,0 +1,32 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: openstore-inventory-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/inventory_db
+    username: inventory_user
+    password: ${DB_PASSWORD:cambiar-servicios}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+openstore:
+  security:
+    # Debe ser el mismo secreto en todos los servicios (mínimo 32 caracteres)
+    jwt-secret: ${OPENSTORE_SECURITY_JWT_SECRET:dev-secret-solo-local-cambiar-0123456789}
+  clients:
+    replenishment:
+      url: http://localhost:8085
+    connect-timeout: 2s
+    read-timeout: 3s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

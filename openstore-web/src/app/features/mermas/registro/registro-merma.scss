@@ -1,0 +1,22 @@
+.linea {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.grow {
+  flex: 1 1 260px;
+}
+
+.small {
+  width: 110px;
+}
+
+.totales {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}

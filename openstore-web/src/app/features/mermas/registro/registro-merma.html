@@ -1,0 +1,92 @@
+<section class="page">
+  <header class="page-header">
+    <h1>Registrar merma</h1>
+    <p class="muted">HU03 · Lea el código con el lector USB o escriba el SKU y presione Enter.</p>
+  </header>
+
+  <div class="card">
+    <label class="field">
+      <span>División</span>
+      <select [formControl]="divisionCtrl" data-testid="division">
+        <option [ngValue]="null" disabled>Seleccione una división</option>
+        @for (d of divisiones(); track d.id) {
+          <option [ngValue]="d.id">{{ d.nombre }}</option>
+        }
+      </select>
+    </label>
+
+    <form class="linea" [formGroup]="lineaForm" (ngSubmit)="agregarLinea()">
+      <label class="field grow">
+        <span>Código de barras (EAN) o SKU</span>
+        <input formControlName="codigo" autocomplete="off" placeholder="7750000000042" data-testid="codigo" />
+      </label>
+      <label class="field">
+        <span>Motivo</span>
+        <select formControlName="motivoId">
+          <option [ngValue]="null" disabled>Motivo</option>
+          @for (m of motivos(); track m.id) {
+            <option [ngValue]="m.id">{{ m.descripcion }}</option>
+          }
+        </select>
+      </label>
+      <label class="field small">
+        <span>Cantidad</span>
+        <input type="number" step="any" min="0" formControlName="cantidad" />
+      </label>
+      <label class="field small">
+        <span>Lote</span>
+        <input formControlName="lote" />
+      </label>
+      <button type="submit" class="btn secondary" [disabled]="!divisionCtrl.value">Agregar</button>
+    </form>
+  </div>
+
+  @if (error()) {
+    <div class="alert error" role="alert">{{ error() }}</div>
+  }
+  @if (registrada(); as r) {
+    <div class="alert ok" role="status">
+      Merma <strong>{{ r.codigo }}</strong> registrada con {{ r.totalLineas }} productos.
+      Costo total {{ r.costoTotal | currency: 'PEN' : 'S/ ' }}. Estado: {{ r.estado }}.
+    </div>
+  }
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Producto</th>
+          <th>Motivo</th>
+          <th class="num">Cantidad</th>
+          <th>UM</th>
+          <th class="num">Costo</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of lineas(); track $index) {
+          <tr>
+            <td>{{ l.producto.sku }}</td>
+            <td>{{ l.producto.descripcion }}</td>
+            <td>{{ l.motivo.descripcion }}</td>
+            <td class="num">{{ l.cantidad | number: '1.0-3' }}</td>
+            <td>{{ l.producto.unidadMedida }}</td>
+            <td class="num">{{ l.producto.costoUnitario * l.cantidad | currency: 'PEN' : 'S/ ' }}</td>
+            <td><button type="button" class="link" (click)="quitarLinea($index)">Quitar</button></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="muted center">Aún no hay productos en la merma.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <footer class="totales">
+      <span>Total: <strong data-testid="total">{{ costoTotal() | currency: 'PEN' : 'S/ ' }}</strong></span>
+      <button type="button" class="btn" [disabled]="lineas().length === 0 || enviando()" (click)="registrar()">
+        {{ enviando() ? 'Registrando…' : 'Registrar merma' }}
+      </button>
+    </footer>
+  </div>
+</section>
