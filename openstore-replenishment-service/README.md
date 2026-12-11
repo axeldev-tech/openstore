@@ -30,13 +30,28 @@ com.openstore.replenishment
 **Implementación de referencia:** HU03 Registrar merma en `openstore-waste-service`. Copiar el mismo patrón:
 controlador → caso de uso (puerto de entrada) → dominio → puertos de salida → adaptadores.
 
-## Contratos y tareas pendientes
+## Implementación completada
 
-| HU | Qué hay | Qué falta (responsable) |
+| HU | Qué hay | Qué falta |
 |---|---|---|
-| HU07 | Contrato `DefinirLimitesUseCase` y tabla con CHECK máx ≥ mín. | Implementación y tests. (Mario) |
-| HU08 | Contrato `GenerarSugerenciaUseCase` (recibe `POST /api/replenishment/alertas-stock`). | Implementación y tests. (Mario) |
-| HU09 | Contrato `GestionarSolicitudUseCase`. | Implementación y tests. (Mario) |
+| HU07 | Límites mínimos y máximos de stock. Validaciones de dominio, servicio, controlador REST, persistencia JPA y migración Flyway V2. | Verificar cobertura JaCoCo >= 95%. |
+| HU08 | Generación de sugerencias de reposición por stock bajo. Servicio, controlador REST y registro de alertas. Integración con el repositorio de solicitudes. | Verificar cobertura JaCoCo >= 95%. |
+| HU09 | Gestión de solicitudes de reposición. Dominio, servicio, controlador REST, DTO, persistencia JPA y migración Flyway V3. | Verificar cobertura JaCoCo >= 95%. |
+
+### Pruebas implementadas
+
+- **HU07:** LimiteStockTest, DefinirLimitesServiceTest, LimiteStockControllerTest, LimiteStockRequestTest y LimiteStockEntityTest.
+- **HU07 - Integración:** LimiteStockIT.
+- **HU08:** GenerarSugerenciaServiceTest.
+- **HU09:** GestionarSolicitudServiceTest.
+
+### Estado de integración
+
+- HU07: Pull Request #2 fusionado en develop.
+- HU08 y HU09: Pull Request #3 fusionado en develop.
+- CI de ambos Pull Requests: 7 de 7 verificaciones aprobadas.
+- Cobertura JaCoCo: pendiente de confirmar el cumplimiento de la meta del 95%.
+
 
 ## Cómo ejecutar
 
