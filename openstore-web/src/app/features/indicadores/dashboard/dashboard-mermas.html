@@ -1,0 +1,80 @@
+<section class="page">
+  <header class="page-header">
+    <h1>Dashboard de mermas</h1>
+    <p class="muted">HU10 · Indicadores del periodo. Sin fechas se muestra el mes en curso.</p>
+  </header>
+
+  <div class="card filtros">
+    <label class="field">
+      <span>Desde</span>
+      <input type="date" data-testid="desde" [value]="desde()" (change)="onDesde($event)" />
+    </label>
+    <label class="field">
+      <span>Hasta</span>
+      <input type="date" data-testid="hasta" [value]="hasta()" (change)="onHasta($event)" />
+    </label>
+    @if (esGerente()) {
+      <label class="field">
+        <span>Tienda (ID, vacío = todas)</span>
+        <input type="number" min="1" data-testid="tienda" [value]="tienda()" (change)="onTienda($event)" />
+      </label>
+    }
+    <button type="button" class="btn" data-testid="aplicar" (click)="aplicar()">Aplicar</button>
+  </div>
+
+  @if (error()) {
+    <div class="alert error" role="alert">{{ error() }}</div>
+  } @else if (cargando()) {
+    <p class="muted" role="status">Cargando indicadores…</p>
+  } @else if (dashboard(); as d) {
+    @if (d.cantidadMermas === 0) {
+      <p class="muted">No hay mermas registradas en el periodo seleccionado.</p>
+    } @else {
+      <div class="kpis" data-testid="kpis">
+        <div class="card kpi">
+          <span class="muted">Costo total (mermas aprobadas)</span>
+          <strong data-testid="kpi-costo">S/ {{ d.costoTotal | number: '1.2-2' }}</strong>
+        </div>
+        <div class="card kpi">
+          <span class="muted">Mermas del periodo</span>
+          <strong data-testid="kpi-cantidad">{{ d.cantidadMermas }}</strong>
+        </div>
+        <div class="card kpi">
+          <span class="muted">Aprobadas</span>
+          <strong data-testid="kpi-aprobadas">{{ d.porcentajeAprobadas | number: '1.0-2' }} %</strong>
+        </div>
+      </div>
+
+      <div class="tablas">
+        @for (s of secciones(); track s.id) {
+          <div class="card">
+            <h2>{{ s.titulo }}</h2>
+            @if (s.items.length === 0) {
+              <p class="muted">Sin costos aprobados en el periodo.</p>
+            } @else {
+              <table [attr.data-testid]="'tabla-' + s.id">
+                <thead>
+                  <tr>
+                    <th>{{ s.id === 'division' ? 'División' : 'Motivo' }}</th>
+                    <th class="num">Costo (S/)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (i of s.items; track i.etiqueta) {
+                    <tr>
+                      <td>
+                        {{ i.etiqueta }}
+                        <span class="barra" aria-hidden="true" [style.width.%]="anchoBarra(i.costo, s.items)"></span>
+                      </td>
+                      <td class="num">{{ i.costo | number: '1.2-2' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</section>
