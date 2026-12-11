@@ -9,7 +9,8 @@ Frontend web de OpenStore en Angular 22 (componentes standalone, signals, nuevo 
 | Login, sesión JWT, interceptor (Bearer + cierre de sesión en 401), guards por autenticación y por rol | Base técnica lista |
 | Layout con menú filtrado por el rol de la tienda activa | Lista; TODO(HU02): leer el menú de `GET /api/auth/menu` |
 | **Registrar merma (HU03)** | **Pantalla de referencia completa**: división → lectura de EAN con lector USB o SKU → motivo y cantidad → lista en memoria → registro único |
-| Bandeja (HU04/HU05), historial (HU11), ajustes (HU06), reposición (HU07-HU09), dashboard (HU10) | Rutas creadas con pantalla pendiente; cada responsable reemplaza el `Placeholder` de su ruta en `app.routes.ts` |
+| **Bandeja de mermas (HU04/HU05)** | **Completa**: filtros por estado, detalle con stock actual (inventory-service), validar/rechazar (SUPERVISOR) y aprobar/rechazar (JEFE) |
+| Historial (HU11), ajustes (HU06), reposición (HU07-HU09), dashboard (HU10) | Rutas creadas con pantalla pendiente; cada responsable reemplaza el `Placeholder` de su ruta en `app.routes.ts` |
 
 ## Estructura
 
@@ -29,7 +30,7 @@ Patrón a seguir (ver `features/mermas/registro`): componente con signals + serv
 
 ```bash
 npm ci
-npm start          # http://localhost:4200, /api se redirige a http://localhost:8080 (Nginx de openstore-infra)
+npm start          # http://localhost:4200; cada /api/<servicio> va al puerto del servicio levantado desde IntelliJ (8081-8086)
 npm test           # pruebas unitarias (Vitest)
 npm run build      # genera dist/openstore-web/browser, que sirve Nginx
 ```

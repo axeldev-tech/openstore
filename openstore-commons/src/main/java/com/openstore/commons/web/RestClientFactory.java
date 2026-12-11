@@ -44,7 +44,7 @@ public final class RestClientFactory {
     private static ClientHttpRequestInterceptor forwardBearerToken() {
         return (request, body, execution) -> {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            if (auth instanceof JwtAuthenticationToken jwt && !request.getHeaders().containsKey(HttpHeaders.AUTHORIZATION)) {
+            if (auth instanceof JwtAuthenticationToken jwt && request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION) == null) {
                 request.getHeaders().setBearerAuth(jwt.getToken().getTokenValue());
             }
             return execution.execute(request, body);

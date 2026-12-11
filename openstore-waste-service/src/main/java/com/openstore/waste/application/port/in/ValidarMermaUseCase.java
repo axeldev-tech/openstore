@@ -11,7 +11,6 @@ package com.openstore.waste.application.port.in;
  *   <li>CA4: cada transición se guarda en merma_historial (usuario, fecha, comentario).</li>
  * </ul>
  * Endpoints: PATCH /api/waste/mermas/{id}/validar y PATCH /api/waste/mermas/{id}/rechazar.
- * TODO(HU04): agregar Merma.validar()/rechazar() en el dominio, el servicio, el controlador y los tests.
  */
 public interface ValidarMermaUseCase {
 

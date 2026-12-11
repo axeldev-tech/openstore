@@ -6,12 +6,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.openstore.waste.domain.exception.MermaSinLineasException;
+import com.openstore.waste.domain.exception.MotivoRechazoRequeridoException;
+import com.openstore.waste.domain.exception.TransicionNoPermitidaException;
 
 /**
  * Agregado Merma. Contiene las reglas del flujo; no sabe nada de Spring, JPA ni HTTP.
  *
- * <p>HU03 (referencia) implementa {@link #registrar}. HU04 y HU05 agregan aquí validar(), aprobar() y rechazar(),
- * cada uno verificando el estado actual y anotando un {@link CambioEstado}.
+ * <p>Flujo: HU03 {@link #registrar} → HU04 {@link #validar} o {@link #rechazarEnValidacion}
+ * → HU05 {@link #aprobar} o {@link #rechazarEnAprobacion}. Cada transición verifica el estado actual
+ * y anota un {@link CambioEstado} que el adaptador de persistencia guarda en el historial.
  */
 public class Merma {
 
@@ -58,6 +61,45 @@ public class Merma {
         return new Merma(id, codigo, tiendaId, divisionId, estado, lineas, registradoPor, fechaRegistro, version);
     }
 
+    /** HU04: el supervisor confirma la merma. Solo desde REGISTRADA. */
+    public void validar(Long usuarioId, String comentario, LocalDateTime ahora) {
+        String nota = comentario == null || comentario.isBlank() ? null : comentario.trim();
+        cambiarEstado(EstadoMerma.REGISTRADA, EstadoMerma.VALIDADA, usuarioId, nota, ahora);
+    }
+
+    /** HU04: el supervisor rechaza la merma antes de validarla. El motivo es obligatorio. */
+    public void rechazarEnValidacion(Long usuarioId, String motivo, LocalDateTime ahora) {
+        exigirMotivo(motivo);
+        cambiarEstado(EstadoMerma.REGISTRADA, EstadoMerma.RECHAZADA, usuarioId, motivo.trim(), ahora);
+    }
+
+    /** HU05: el jefe de tienda aprueba la merma validada. El descuento de stock lo coordina el caso de uso. */
+    public void aprobar(Long usuarioId, LocalDateTime ahora) {
+        cambiarEstado(EstadoMerma.VALIDADA, EstadoMerma.APROBADA, usuarioId, null, ahora);
+    }
+
+    /** HU05: el jefe de tienda rechaza una merma ya validada. El motivo es obligatorio. */
+    public void rechazarEnAprobacion(Long usuarioId, String motivo, LocalDateTime ahora) {
+        exigirMotivo(motivo);
+        cambiarEstado(EstadoMerma.VALIDADA, EstadoMerma.RECHAZADA, usuarioId, motivo.trim(), ahora);
+    }
+
+    private void cambiarEstado(EstadoMerma esperado, EstadoMerma nuevo, Long usuarioId, String comentario,
+                               LocalDateTime ahora) {
+        if (estado != esperado) {
+            throw new TransicionNoPermitidaException(codigo, estado, nuevo);
+        }
+        EstadoMerma anterior = estado;
+        estado = nuevo;
+        cambiosPendientes.add(new CambioEstado(anterior, nuevo, usuarioId, comentario, ahora));
+    }
+
+    private static void exigirMotivo(String motivo) {
+        if (motivo == null || motivo.isBlank()) {
+            throw new MotivoRechazoRequeridoException();
+        }
+    }
+
     public BigDecimal costoTotal() {
         return lineas.stream().map(LineaMerma::costo).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -72,6 +114,11 @@ public class Merma {
 
     public void asignarId(Long id) {
         this.id = id;
+        confirmarCambios();
+    }
+
+    /** Lo llama el adaptador de persistencia después de guardar el historial. */
+    public void confirmarCambios() {
         this.cambiosPendientes.clear();
     }
 

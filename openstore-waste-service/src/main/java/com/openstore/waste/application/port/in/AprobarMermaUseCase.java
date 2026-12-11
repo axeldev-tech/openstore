@@ -6,12 +6,12 @@ package com.openstore.waste.application.port.in;
  * <p>Criterios de aceptación:
  * <ul>
  *   <li>CA1: solo el rol JEFE de la tienda puede aprobar; la merma debe estar VALIDADA.</li>
- *   <li>CA2: al aprobar se envía a inventory-service un movimiento por línea
+ *   <li>CA2: al aprobar se envía a inventory-service un movimiento por producto
  *       (POST /api/inventory/stock/movimientos, referencia = código de la merma).</li>
  *   <li>CA3: si inventory-service no responde, se devuelve 503 y la merma sigue VALIDADA (sin cambios parciales).</li>
  *   <li>CA4: reintentar con la misma referencia no duplica el descuento (idempotencia en inventory).</li>
  * </ul>
- * TODO(HU05): implementar usando InventarioPort; primero llamar a inventario y luego cambiar el estado.
+ * Endpoints: PATCH /api/waste/mermas/{id}/aprobar y PATCH /api/waste/mermas/{id}/rechazar.
  */
 public interface AprobarMermaUseCase {
 

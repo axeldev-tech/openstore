@@ -34,7 +34,7 @@ controlador → caso de uso (puerto de entrada) → dominio → puertos de salid
 
 | HU | Qué hay | Qué falta (responsable) |
 |---|---|---|
-| Contrato HU05 | `RegistrarMovimientoUseCase` (idempotente por referencia) y esquema con índice único. | Implementación completa; la necesita HU05. Prioridad alta. (Onil) |
+| **Contrato HU05** | **Completo:** `POST /api/inventory/stock/movimientos` idempotente por (referencia, producto), kardex con saldo, bloqueo de fila, `GET /api/inventory/stock?productoIds=`, stock inicial (V2), tests unitarios e integración. | Aviso a replenishment si queda bajo el mínimo (HU08, Mario). |
 | HU06 | Contrato `AjustarPorConteoUseCase` y puerto `ReposicionPort`. | Dominio, servicio, adaptadores, controlador, tests. (Onil) |
 
 ## Cómo ejecutar

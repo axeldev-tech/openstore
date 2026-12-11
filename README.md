@@ -5,19 +5,21 @@ Sistema de gestión operativa de tiendas para el sector retail. Un solo reposito
 | Carpeta | Contenido | Responsable |
 |---|---|---|
 | `openstore-commons` | Librería común: errores RFC 9457, seguridad JWT, cliente REST con timeout y reintento | Alex Tasilla |
-| `openstore-infra` | Docker Compose, PostgreSQL 17 (una base por servicio), Nginx, script de build | Alex Tasilla |
+| `openstore-infra` | Docker Compose local y de producción, PostgreSQL 17 (una base por servicio), Nginx, scripts de build y despliegue | Alex Tasilla |
 | `openstore-auth-service` | Login con tienda activa y JWT (base técnica); HU01 y HU02 por completar | Onil Verano |
 | `openstore-catalog-service` | Productos por EAN/SKU, divisiones y motivos (listo) | Alex Tasilla |
-| `openstore-waste-service` | **HU03 completa como referencia**; HU04, HU05 y HU11 con contratos | Alex Tasilla, Angel Esteban (HU11) |
-| `openstore-inventory-service` | Contratos de stock (HU05) y HU06 | Onil Verano |
+| `openstore-waste-service` | **HU03 (referencia), HU04 y HU05 completas**; HU11 con contrato | Alex Tasilla, Angel Esteban (HU11) |
+| `openstore-inventory-service` | Stock y movimientos para HU05 listos; HU06 con contrato | Onil Verano |
 | `openstore-replenishment-service` | Contratos de HU07, HU08 y HU09 | Mario Andia |
 | `openstore-indicators-service` | Contrato de HU10 | Angel Esteban |
-| `openstore-web` | Angular 22: login, menú por rol y pantalla de HU03 completa; rutas del resto | Todos |
+| `openstore-web` | Angular 22: login, menú por rol, HU03 y bandeja HU04/HU05 completas; rutas del resto | Todos |
 
 ## Qué hay y qué falta
 
 - **Hecho:** arquitectura hexagonal en los 6 servicios, migraciones Flyway con el modelo de datos del informe, datos de prueba, seguridad JWT, CI con GitHub Actions (un job por servicio), Docker Compose, Nginx y frontend base.
 - **Patrón de referencia:** HU03 Registrar merma, de punta a punta (dominio → caso de uso → adaptadores → tests → pantalla Angular).
+- **Funcionalidades completas:** login, HU03 registrar merma y HU04/HU05 bandeja (validar y aprobar con descuento de stock en inventory-service).
+- **Despliegue:** backend en AWS EC2 con Docker Compose y frontend en Vercel. Paso a paso en `openstore-infra/DESPLIEGUE.md`.
 - **Pendiente por responsable:** cada README de servicio tiene una tabla "Qué hay / Qué falta", y cada caso de uso pendiente es una interfaz en `application/port/in` con sus criterios de aceptación en el Javadoc (`TODO(HUxx)`).
 
 ## Cómo trabajar

@@ -22,8 +22,7 @@ export const routes: Routes = [
       {
         path: 'mermas/bandeja',
         canActivate: [rolGuard(['SUPERVISOR', 'JEFE'])],
-        component: Placeholder,
-        data: { titulo: 'Bandeja de mermas', hu: 'HU04 validar · HU05 aprobar', responsable: 'Alex Tasilla' },
+        loadComponent: () => import('./features/mermas/bandeja/bandeja-mermas').then((m) => m.BandejaMermas),
       },
       {
         path: 'mermas/:id/historial',

@@ -80,6 +80,28 @@ public class MermaEntity {
         this.fechaRegistro = fechaRegistro;
     }
 
+    /**
+     * Aplica una transición de estado ya validada por el dominio y completa las columnas de auditoría
+     * (quién y cuándo validó o aprobó, motivo de rechazo).
+     */
+    public void registrarTransicion(String estadoNuevo, Long usuarioId, String comentario, LocalDateTime fecha) {
+        this.estado = estadoNuevo;
+        switch (estadoNuevo) {
+            case "VALIDADA" -> {
+                this.validadoPor = usuarioId;
+                this.fechaValidacion = fecha;
+            }
+            case "APROBADA" -> {
+                this.aprobadoPor = usuarioId;
+                this.fechaAprobacion = fecha;
+            }
+            case "RECHAZADA" -> this.motivoRechazo = comentario;
+            default -> {
+                // REGISTRADA no se alcanza por transición
+            }
+        }
+    }
+
     public void agregarDetalle(MermaDetalleEntity detalle) {
         detalle.asignarMerma(this);
         detalles.add(detalle);
@@ -115,6 +137,26 @@ public class MermaEntity {
 
     public LocalDateTime getFechaRegistro() {
         return fechaRegistro;
+    }
+
+    public Long getValidadoPor() {
+        return validadoPor;
+    }
+
+    public LocalDateTime getFechaValidacion() {
+        return fechaValidacion;
+    }
+
+    public Long getAprobadoPor() {
+        return aprobadoPor;
+    }
+
+    public LocalDateTime getFechaAprobacion() {
+        return fechaAprobacion;
+    }
+
+    public String getMotivoRechazo() {
+        return motivoRechazo;
     }
 
     public Integer getVersion() {
