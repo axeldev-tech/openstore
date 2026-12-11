@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Puerto hacia inventory-service (usado por HU05).
  * Contrato: POST /api/inventory/stock/movimientos, idempotente por (referencia, productoId).
- * TODO(HU05): implementar el adaptador en infrastructure/adapter/out/rest con RestClientFactory.
+ * Lanza DependencyUnavailableException (503) si inventory-service no responde.
  */
 public interface InventarioPort {
 

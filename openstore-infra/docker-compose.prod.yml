@@ -1,0 +1,119 @@
+# OpenStore en producción (una VM, por ejemplo AWS EC2 con Ubuntu).
+# El frontend NO está aquí: lo publica Vercel, que reenvía /api/* a esta máquina.
+# Uso: ./scripts/deploy.sh   (crea el .env, compila las imágenes y levanta todo)
+name: openstore
+
+x-servicio: &servicio
+  restart: unless-stopped
+  mem_limit: 512m
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+x-build: &build
+  context: ..
+  dockerfile: openstore-infra/docker/servicio.Dockerfile
+
+x-env: &env
+  OPENSTORE_SECURITY_JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env}
+  TZ: America/Lima
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:?Falta POSTGRES_ADMIN_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Falta POSTGRES_ADMIN_PASSWORD en .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+      TZ: America/Lima
+    # Sin "ports": la base de datos no se expone a internet
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init-databases.sh:/docker-entrypoint-initdb.d/01-init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER}"]
+      interval: 5s
+      retries: 20
+
+  auth-service:
+    <<: *servicio
+    image: openstore/auth-service
+    build: { <<: *build, args: { SERVICIO: auth } }
+    environment:
+      <<: *env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: auth_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+
+  catalog-service:
+    <<: *servicio
+    image: openstore/catalog-service
+    build: { <<: *build, args: { SERVICIO: catalog } }
+    environment:
+      <<: *env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/catalog_db
+      SPRING_DATASOURCE_USERNAME: catalog_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+
+  waste-service:
+    <<: *servicio
+    image: openstore/waste-service
+    build: { <<: *build, args: { SERVICIO: waste } }
+    environment:
+      <<: *env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/waste_db
+      SPRING_DATASOURCE_USERNAME: waste_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      OPENSTORE_CLIENTS_CATALOG_URL: http://catalog-service:8082
+      OPENSTORE_CLIENTS_INVENTORY_URL: http://inventory-service:8084
+
+  inventory-service:
+    <<: *servicio
+    image: openstore/inventory-service
+    build: { <<: *build, args: { SERVICIO: inventory } }
+    environment:
+      <<: *env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/inventory_db
+      SPRING_DATASOURCE_USERNAME: inventory_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      OPENSTORE_CLIENTS_REPLENISHMENT_URL: http://replenishment-service:8085
+
+  replenishment-service:
+    <<: *servicio
+    image: openstore/replenishment-service
+    build: { <<: *build, args: { SERVICIO: replenishment } }
+    environment:
+      <<: *env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/replenishment_db
+      SPRING_DATASOURCE_USERNAME: replenishment_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+
+  indicators-service:
+    restart: unless-stopped
+    mem_limit: 512m
+    image: openstore/indicators-service
+    build: { <<: *build, args: { SERVICIO: indicators } }
+    environment:
+      <<: *env
+      OPENSTORE_CLIENTS_WASTE_URL: http://waste-service:8083
+
+  gateway:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    mem_limit: 64m
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - auth-service
+      - catalog-service
+      - waste-service
+      - inventory-service
+      - replenishment-service
+      - indicators-service
+
+volumes:
+  pgdata:

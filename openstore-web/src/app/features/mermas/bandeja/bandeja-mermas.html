@@ -1,0 +1,145 @@
+<section class="page wide">
+  <header class="page-header">
+    <h1>Bandeja de mermas</h1>
+    <p class="muted">HU04 validar · HU05 aprobar. Seleccione una merma para ver su detalle.</p>
+  </header>
+
+  @if (error()) {
+    <div class="alert error" role="alert">{{ error() }}</div>
+  }
+  @if (mensaje()) {
+    <div class="alert ok" role="status" data-testid="mensaje">{{ mensaje() }}</div>
+  }
+
+  <div class="layout">
+    <div class="card lista">
+      <nav class="filtros" aria-label="Filtrar por estado">
+        @for (f of filtros; track f.valor) {
+          <button type="button" class="filtro" [class.activo]="filtro() === f.valor" (click)="cambiarFiltro(f.valor)">
+            {{ f.etiqueta }}
+          </button>
+        }
+      </nav>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Fecha</th>
+            <th>División</th>
+            <th class="num">Productos</th>
+            <th class="num">Costo</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of lista(); track m.id) {
+            <tr class="fila" [class.seleccionada]="seleccionada()?.id === m.id" (click)="seleccionar(m.id)" data-testid="fila">
+              <td><strong>{{ m.codigo }}</strong></td>
+              <td>{{ m.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ nombreDivision(m.divisionId) }}</td>
+              <td class="num">{{ m.totalLineas }}</td>
+              <td class="num">{{ m.costoTotal | currency: 'PEN' : 'S/ ' }}</td>
+              <td><span [class]="'estado ' + m.estado.toLowerCase()">{{ m.estado }}</span></td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="muted center">
+                {{ cargando() ? 'Cargando…' : 'No hay mermas en este estado.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="card detalle">
+      @if (seleccionada(); as m) {
+        <header class="detalle-header">
+          <div>
+            <h2>{{ m.codigo }}</h2>
+            <p class="muted">
+              {{ nombreDivision(m.divisionId) }} · registrada el {{ m.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}
+              por el usuario #{{ m.registradoPor }}
+            </p>
+          </div>
+          <span [class]="'estado ' + m.estado.toLowerCase()" data-testid="estado">{{ m.estado }}</span>
+        </header>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Motivo</th>
+              <th class="num">Cantidad</th>
+              <th class="num">Costo</th>
+              <th class="num" title="Stock actual en inventory-service">Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (l of m.lineas; track $index) {
+              <tr>
+                <td>
+                  {{ l.descripcion }}
+                  <div class="muted small">
+                    SKU {{ l.sku }}
+                    @if (l.lote) {
+                      <span>· Lote {{ l.lote }}</span>
+                    }
+                  </div>
+                </td>
+                <td>{{ nombreMotivo(l.motivoId) }}</td>
+                <td class="num">{{ l.cantidad | number: '1.0-3' }} {{ l.unidadMedida }}</td>
+                <td class="num">{{ l.costo | currency: 'PEN' : 'S/ ' }}</td>
+                <td class="num" data-testid="stock">
+                  @if (stock().get(l.productoId); as s) {
+                    {{ s | number: '1.0-3' }}
+                  } @else if (stock().get(l.productoId) === 0) {
+                    0
+                  } @else {
+                    —
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="total">Total <strong>{{ m.costoTotal | currency: 'PEN' : 'S/ ' }}</strong></p>
+
+        @if (acciones().validar) {
+          <label class="field">
+            <span>Comentario (opcional)</span>
+            <input [formControl]="comentarioCtrl" maxlength="250" placeholder="Conforme con lo registrado" />
+          </label>
+        }
+        @if (acciones().rechazar) {
+          <label class="field">
+            <span>Motivo del rechazo</span>
+            <input [formControl]="motivoCtrl" maxlength="250" placeholder="Obligatorio solo para rechazar" data-testid="motivo" />
+          </label>
+        }
+        @if (acciones().validar || acciones().aprobar || acciones().rechazar) {
+          <div class="acciones">
+            @if (acciones().rechazar) {
+              <button type="button" class="btn danger" [disabled]="procesando()" (click)="rechazar()">Rechazar</button>
+            }
+            @if (acciones().validar) {
+              <button type="button" class="btn" [disabled]="procesando()" (click)="validar()" data-testid="validar">
+                {{ procesando() ? 'Procesando…' : 'Validar' }}
+              </button>
+            }
+            @if (acciones().aprobar) {
+              <button type="button" class="btn" [disabled]="procesando()" (click)="aprobar()" data-testid="aprobar">
+                {{ procesando() ? 'Procesando…' : 'Aprobar y descontar stock' }}
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="muted small">Su rol no tiene acciones pendientes sobre esta merma.</p>
+        }
+      } @else {
+        <p class="muted center vacio">Seleccione una merma de la lista.</p>
+      }
+    </aside>
+  </div>
+</section>

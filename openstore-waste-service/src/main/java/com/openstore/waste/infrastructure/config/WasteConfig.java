@@ -25,5 +25,10 @@ public class WasteConfig {
         return RestClientFactory.create(url, connectTimeout, readTimeout);
     }
 
-    // TODO(HU05): bean inventoryRestClient con openstore.clients.inventory.url para el adaptador de InventarioPort.
+    @Bean
+    public RestClient inventoryRestClient(@Value("${openstore.clients.inventory.url}") String url,
+                                          @Value("${openstore.clients.connect-timeout}") Duration connectTimeout,
+                                          @Value("${openstore.clients.read-timeout}") Duration readTimeout) {
+        return RestClientFactory.create(url, connectTimeout, readTimeout);
+    }
 }

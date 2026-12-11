@@ -35,8 +35,9 @@ controlador → caso de uso (puerto de entrada) → dominio → puertos de salid
 | HU | Qué hay | Qué falta (responsable) |
 |---|---|---|
 | **HU03** | **Implementación de referencia completa:** dominio, caso de uso, adaptador web, JPA, cliente a catalog-service, tests unitarios e integración. | — |
-| HU04 | Contrato `ValidarMermaUseCase`. | Dominio + servicio + controlador + tests. (Alex) |
-| HU05 | Contrato `AprobarMermaUseCase` y puerto `InventarioPort`. | Servicio, adaptador REST a inventory, manejo de 503, tests con inventory caído. (Alex) |
+| **HU04** | **Completa:** `Merma.validar()` / `rechazarEnValidacion()`, `ValidarMermaService`, `PATCH /{id}/validar` y `/{id}/rechazar`, historial y auditoría (`validado_por`), tests unitarios e integración. | — |
+| **HU05** | **Completa:** `Merma.aprobar()` / `rechazarEnAprobacion()`, `AprobarMermaService` (descuenta stock antes de guardar; 503 sin cambios parciales), `InventarioRestAdapter`, `PATCH /{id}/aprobar`, 409 por concurrencia, tests con inventory caído. | — |
+| Bandeja | **Completa:** `GET /api/waste/mermas?estado=` y `GET /api/waste/mermas/{id}` (`ConsultarMermasUseCase`). | — |
 | HU11 | Contrato `ConsultarHistorialMermaUseCase`; el historial ya se escribe al registrar (HU03). | Consulta, controlador, tests. (Angel) |
 | HU10 (contrato) | — | `GET /api/waste/mermas/resumen` para indicators-service. (Alex + Angel) |
 

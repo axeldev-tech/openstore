@@ -1,0 +1,124 @@
+.wide {
+  max-width: 1400px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: 1000px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filtros {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.filtro {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+
+  &.activo {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+}
+
+.fila {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-muted);
+  }
+
+  &.seleccionada {
+    background: #ece6f7;
+  }
+}
+
+.estado {
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &.registrada {
+    background: #fff3d6;
+    color: #7a5a00;
+  }
+
+  &.validada {
+    background: #dce8f5;
+    color: #1f4b7a;
+  }
+
+  &.aprobada {
+    background: #e2f3e7;
+    color: var(--ok);
+  }
+
+  &.rechazada {
+    background: #fbe3e1;
+    color: var(--danger);
+  }
+}
+
+.detalle {
+  display: grid;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+.detalle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+.total {
+  text-align: right;
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn.danger {
+  background: #fff;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.vacio {
+  padding: 40px 0;
+}

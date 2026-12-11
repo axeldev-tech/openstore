@@ -19,6 +19,8 @@ openstore/
 └── openstore-web
 ```
 
+> Para publicar en la nube (AWS EC2 + Vercel), ver [DESPLIEGUE.md](DESPLIEGUE.md).
+
 ## Levantar el entorno
 
 ```bash

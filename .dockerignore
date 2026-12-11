@@ -1,0 +1,9 @@
+# Solo el backend entra al contexto de build de las imágenes
+.git
+.github
+.idea
+**/target
+**/*.iml
+openstore-web
+openstore-infra
+**/.env
