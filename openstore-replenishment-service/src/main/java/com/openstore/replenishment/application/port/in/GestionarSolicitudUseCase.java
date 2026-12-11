@@ -1,7 +1,10 @@
 package com.openstore.replenishment.application.port.in;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
+
+import com.openstore.replenishment.domain.model.SolicitudReposicion;
 
 /**
  * HU09 – Aprobar, editar o anular la solicitud. Responsable: Mario Andia.
@@ -17,7 +20,17 @@ import java.util.Map;
  */
 public interface GestionarSolicitudUseCase {
 
-    void aprobar(Long solicitudId, Long tiendaId, Long usuarioId, Map<Long, BigDecimal> cantidadesPorProducto);
+    List<SolicitudReposicion> listar(Long tiendaId);
 
-    void anular(Long solicitudId, Long tiendaId, Long usuarioId, String motivo);
+    void aprobar(
+            Long solicitudId,
+            Long tiendaId,
+            Long usuarioId,
+            Map<Long, BigDecimal> cantidadesPorProducto);
+
+    void anular(
+            Long solicitudId,
+            Long tiendaId,
+            Long usuarioId,
+            String motivo);
 }
