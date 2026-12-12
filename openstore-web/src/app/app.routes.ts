@@ -26,8 +26,7 @@ export const routes: Routes = [
       },
       {
         path: 'mermas/:id/historial',
-        component: Placeholder,
-        data: { titulo: 'Historial de la merma', hu: 'HU11', responsable: 'Angel Esteban' },
+        loadComponent: () => import('./features/mermas/historial/historial-merma').then((m) => m.HistorialMerma),
       },
       {
         path: 'inventario/ajustes',

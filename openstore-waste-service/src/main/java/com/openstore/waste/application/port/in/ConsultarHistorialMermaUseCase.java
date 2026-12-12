@@ -13,7 +13,6 @@ import java.util.List;
  *   <li>CA2: solo usuarios de la tienda de la merma (si no, 404 para no revelar que existe).</li>
  *   <li>CA3: el frontend lo muestra como línea de tiempo en el detalle de la merma.</li>
  * </ul>
- * TODO(HU11): implementar con una consulta a merma_historial ordenada por fecha.
  */
 public interface ConsultarHistorialMermaUseCase {
 
