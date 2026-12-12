@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 
 import { CatalogService } from '../../../core/api/catalog.service';
@@ -44,7 +45,7 @@ export type Filtro = EstadoMerma | 'TODAS';
  */
 @Component({
   selector: 'app-bandeja-mermas',
-  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe, DecimalPipe],
+  imports: [ReactiveFormsModule, RouterLink, CurrencyPipe, DatePipe, DecimalPipe],
   templateUrl: './bandeja-mermas.html',
   styleUrl: './bandeja-mermas.scss',
 })

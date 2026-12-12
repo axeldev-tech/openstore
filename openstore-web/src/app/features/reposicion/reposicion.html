@@ -1,0 +1,112 @@
+<section class="page wide">
+  <header class="page-header">
+    <h1>Reposición</h1>
+    <p class="muted">HU07 límites de stock · HU08 sugerencia automática · HU09 gestión de solicitudes</p>
+  </header>
+
+  @if (error()) {
+    <div class="alert error" role="alert">{{ error() }}</div>
+  }
+  @if (mensaje()) {
+    <div class="alert ok" role="status" data-testid="mensaje">{{ mensaje() }}</div>
+  }
+
+  <div class="layout">
+    <div class="card">
+      <h2>Producto</h2>
+      <form class="buscar" (ngSubmit)="buscar()">
+        <label class="field">
+          <span>EAN o SKU</span>
+          <input [formControl]="codigoCtrl" placeholder="7750000000042 o 300001" />
+        </label>
+        <button type="submit" class="btn">Buscar</button>
+      </form>
+
+      @if (producto(); as p) {
+        <p class="producto" data-testid="producto">
+          <strong>{{ p.descripcion }}</strong> · SKU {{ p.sku }} · {{ p.unidadMedida }}
+          <br />
+          Stock actual:
+          <strong data-testid="stock">{{ stockActual() === null ? '—' : (stockActual() | number: '1.0-3') }}</strong>
+        </p>
+
+        <h3>HU07 · Límites de stock</h3>
+        <div class="fila">
+          <label class="field">
+            <span>Mínimo</span>
+            <input type="number" min="0" step="any" [formControl]="minimoCtrl" />
+          </label>
+          <label class="field">
+            <span>Máximo</span>
+            <input type="number" min="0" step="any" [formControl]="maximoCtrl" />
+          </label>
+          <button type="button" class="btn" [disabled]="procesando()" (click)="guardarLimites()" data-testid="guardar">
+            Guardar límites
+          </button>
+        </div>
+
+        <h3>HU08 · Sugerencia de reposición</h3>
+        <p class="muted small">Compara el stock actual con el mínimo. Si está por debajo, genera una solicitud con la cantidad hasta el máximo.</p>
+        <button type="button" class="btn" [disabled]="procesando() || stockActual() === null" (click)="revisarStock()" data-testid="revisar">
+          Revisar stock y generar sugerencia
+        </button>
+      } @else {
+        <p class="muted small">Busque un producto para definir sus límites y revisar su stock.</p>
+      }
+    </div>
+
+    <div class="card">
+      <h2>HU09 · Solicitudes de reposición</h2>
+      @for (s of solicitudes(); track s.id) {
+        <article class="solicitud" data-testid="solicitud">
+          <header>
+            <strong>Solicitud #{{ s.id }}</strong>
+            <span [class]="'estado ' + s.estado.toLowerCase()">{{ s.estado }}</span>
+          </header>
+          <p class="muted small">
+            {{ s.origen }} · {{ s.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}
+            @if (s.motivoAnulacion) {
+              <span>· Motivo: {{ s.motivoAnulacion }}</span>
+            }
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th class="num">Sugerida</th>
+                <th class="num">Aprobada</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of s.detalles; track d.productoId) {
+                <tr>
+                  <td>{{ nombreProducto(d.productoId) }}</td>
+                  <td class="num">{{ d.cantidadSugerida | number: '1.0-3' }}</td>
+                  <td class="num">
+                    @if (s.estado === 'SUGERIDA') {
+                      <input class="cantidad" type="number" min="0" step="any"
+                        [value]="cantidad(s.id, d.productoId, d.cantidadSugerida)"
+                        (input)="cambiarCantidad(s.id, d.productoId, $any($event.target).value)" />
+                    } @else {
+                      {{ d.cantidadAprobada === null ? '—' : (d.cantidadAprobada | number: '1.0-3') }}
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (s.estado === 'SUGERIDA') {
+            <div class="acciones">
+              <input class="motivo" placeholder="Motivo (solo para anular)" [value]="motivos()[s.id] ?? ''"
+                (input)="cambiarMotivo(s.id, $any($event.target).value)" />
+              <button type="button" class="btn danger" [disabled]="procesando()" (click)="anular(s)">Anular</button>
+              <button type="button" class="btn" [disabled]="procesando()" (click)="aprobar(s)" data-testid="aprobar">Aprobar</button>
+            </div>
+          }
+        </article>
+      } @empty {
+        <p class="muted center vacio">No hay solicitudes. Defina límites y revise el stock de un producto.</p>
+      }
+    </div>
+  </div>
+</section>

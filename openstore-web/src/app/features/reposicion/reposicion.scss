@@ -1,0 +1,110 @@
+.wide {
+  max-width: 1400px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: 1000px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+h3 {
+  margin: 18px 0 8px;
+  font-size: 0.95rem;
+}
+
+.buscar,
+.fila {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+
+  .field {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+
+.producto {
+  margin: 12px 0 0;
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+.solicitud {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  p {
+    margin: 4px 0 8px;
+  }
+}
+
+.estado {
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.sugerida {
+    background: #fff3d6;
+    color: #7a5a00;
+  }
+
+  &.aprobada {
+    background: #e2f3e7;
+    color: var(--ok);
+  }
+
+  &.anulada {
+    background: #fbe3e1;
+    color: var(--danger);
+  }
+}
+
+.cantidad {
+  width: 90px;
+  text-align: right;
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 10px;
+
+  .motivo {
+    flex: 1;
+  }
+}
+
+.btn.danger {
+  background: #fff;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.vacio {
+  padding: 30px 0;
+}

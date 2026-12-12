@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { Rol, Sesion } from '../../../core/auth/auth.models';
 import { MermaDetalle } from '../merma.service';
@@ -80,7 +81,7 @@ describe('BandejaMermas', () => {
     iniciarSesionComo(rol);
     TestBed.configureTestingModule({
       imports: [BandejaMermas],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(BandejaMermas);
@@ -119,6 +120,7 @@ describe('BandejaMermas', () => {
     expect(vista.querySelector('[data-testid="stock"]')?.textContent?.trim()).toBe('100');
     expect(vista.querySelector('[data-testid="validar"]')).not.toBeNull();
     expect(vista.querySelector('[data-testid="aprobar"]')).toBeNull();
+    expect(vista.querySelector('[data-testid="ver-historial"]')?.getAttribute('href')).toBe('/mermas/20/historial');
 
     cmp.comentarioCtrl.setValue(' Conforme ');
     cmp.validar();

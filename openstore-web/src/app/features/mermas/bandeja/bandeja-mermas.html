@@ -63,7 +63,10 @@
               por el usuario #{{ m.registradoPor }}
             </p>
           </div>
-          <span [class]="'estado ' + m.estado.toLowerCase()" data-testid="estado">{{ m.estado }}</span>
+          <div class="cabecera-acciones">
+            <span [class]="'estado ' + m.estado.toLowerCase()" data-testid="estado">{{ m.estado }}</span>
+            <a class="link" [routerLink]="['/mermas', m.id, 'historial']" data-testid="ver-historial">Ver historial</a>
+          </div>
         </header>
 
         <table>

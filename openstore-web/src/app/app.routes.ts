@@ -37,8 +37,7 @@ export const routes: Routes = [
       {
         path: 'reposicion',
         canActivate: [rolGuard(['JEFE'])],
-        component: Placeholder,
-        data: { titulo: 'Reposición', hu: 'HU07 · HU08 · HU09', responsable: 'Mario Andia' },
+        loadComponent: () => import('./features/reposicion/reposicion').then((m) => m.Reposicion),
       },
       {
         path: 'indicadores/mermas',

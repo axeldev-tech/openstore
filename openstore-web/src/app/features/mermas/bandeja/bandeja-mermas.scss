@@ -122,3 +122,10 @@
 .vacio {
   padding: 40px 0;
 }
+
+.cabecera-acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
