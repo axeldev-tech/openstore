@@ -43,8 +43,7 @@ export const routes: Routes = [
       {
         path: 'indicadores/mermas',
         canActivate: [rolGuard(['JEFE', 'GERENTE'])],
-        component: Placeholder,
-        data: { titulo: 'Dashboard de mermas', hu: 'HU10', responsable: 'Angel Esteban' },
+        loadComponent: () => import('./features/indicadores/dashboard/dashboard-mermas').then((m) => m.DashboardMermas),
       },
       { path: '403', component: Forbidden },
     ],
